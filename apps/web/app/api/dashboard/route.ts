@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ detail: "Invalid view" }, { status: 400 });
   }
   const trace = params.get("trace_id") ?? "";
-  if (view === "detail" && !/^[A-Za-z0-9_.:-]{1,128}$/.test(trace)) {
+  if (view === "detail" && (!/^[A-Za-z0-9_.:-]{1,128}$/.test(trace) || trace === "." || trace === "..")) {
     return NextResponse.json({ detail: "Invalid trace ID" }, { status: 400 });
   }
   const query = new URLSearchParams();
