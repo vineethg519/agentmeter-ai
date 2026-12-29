@@ -16,11 +16,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.db import make_engine
+from app.db_errors import log_database_error
 from app.models import APIKey, Project
 
 PROJECT_PATTERN = re.compile(r"am_pk_[A-Za-z0-9_-]{43}")
 ADMIN_PATTERN = re.compile(r"am_admin_[A-Za-z0-9_-]{43}")
-bearer = HTTPBearer(auto_error=False)
+admin_bearer = HTTPBearer(auto_error=False, scheme_name="AdminBearer")
+project_bearer = HTTPBearer(auto_error=False, scheme_name="ProjectBearer")
 
 
 def generate_project_key() -> str:
@@ -36,7 +38,7 @@ def unauthorized() -> HTTPException:
 
 
 def require_admin(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(admin_bearer)],
 ) -> None:
     expected = os.environ.get("AGENTMETER_ADMIN_TOKEN", "")
     if not ADMIN_PATTERN.fullmatch(expected):
@@ -51,14 +53,19 @@ def get_session():
     # A lifespan-managed shared pool is a future performance optimization.
     try:
         engine = make_engine()
-    except (RuntimeError, ValueError, SQLAlchemyError):
+    except (RuntimeError, ValueError, SQLAlchemyError) as error:
+        log_database_error("engine_configuration", error)
         raise HTTPException(503, "Database unavailable") from None
     try:
         with Session(engine, expire_on_commit=False) as session:
             try:
                 yield session
-            except SQLAlchemyError:
-                session.rollback()
+            except SQLAlchemyError as error:
+                log_database_error("request_transaction", error)
+                try:
+                    session.rollback()
+                except SQLAlchemyError as rollback_error:
+                    log_database_error("rollback", rollback_error)
                 raise HTTPException(503, "Database unavailable") from None
     finally:
         engine.dispose()
