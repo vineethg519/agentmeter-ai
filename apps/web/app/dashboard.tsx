@@ -87,10 +87,10 @@ export default function Dashboard() {
           setOverview(null); setPage(null); resetSelection(); setProject(e.target.value);
         }}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label>Overview window<select value={days} onChange={e => {
-          setOverview(null); setSelected(""); setDays(e.target.value);
+          setOverview(null); setSelected(""); setDetail(null); setDays(e.target.value);
         }}><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
           <option value="90">Last 90 days</option></select></label>
-        <button onClick={() => setRefresh(v => v + 1)}>Refresh</button>
+        <button onClick={() => { setCursor(""); setRefresh(v => v + 1); }}>Refresh</button>
         <button className="secondary" onClick={logout}>Disconnect</button>
       </div>
       {busy && <p role="status">Loading workspace…</p>}
