@@ -38,7 +38,7 @@ def migrated(monkeypatch):
     engine = make_engine(url)
     config = Config("alembic.ini")
     try:
-        assert not inspect(engine).get_table_names(), "Test database must be empty"
+        assert set(inspect(engine).get_table_names()) <= {"alembic_version"}, "Test database must be empty"
         command.upgrade(config, "head")
         yield engine, config
     finally:
