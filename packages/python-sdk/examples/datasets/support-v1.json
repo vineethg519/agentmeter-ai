@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "support-fixtures",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "order-ok",
+      "kind": "tool",
+      "scenario": "success",
+      "expected": {
+        "success": true,
+        "total_cents": 3000
+      }
+    },
+    {
+      "id": "order-retry",
+      "kind": "tool",
+      "scenario": "retry",
+      "expected": {
+        "success": true,
+        "total_cents": 3000
+      }
+    },
+    {
+      "id": "order-missing",
+      "kind": "tool",
+      "scenario": "failure",
+      "expected": {
+        "success": false,
+        "total_cents": null
+      }
+    },
+    {
+      "id": "rag-hit",
+      "kind": "rag",
+      "query": "returns delivery",
+      "relevant": [
+        "returns"
+      ],
+      "expected": {
+        "success": true,
+        "answer": "Returns are accepted within 30 days of delivery."
+      }
+    },
+    {
+      "id": "rag-miss",
+      "kind": "rag",
+      "query": "international customs",
+      "relevant": [],
+      "expected": {
+        "success": false,
+        "answer": null
+      }
+    },
+    {
+      "id": "rag-distractor",
+      "kind": "rag",
+      "query": "shipping warranty manufacturing defects",
+      "relevant": [
+        "shipping"
+      ],
+      "expected": {
+        "success": true,
+        "answer": "Standard shipping takes 5 business days."
+      }
+    }
+  ]
+}
