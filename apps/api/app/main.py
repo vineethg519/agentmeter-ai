@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.project_routes import router
+from app.pricing_routes import router as pricing_router
 from app.event_routes import router as event_router
 from app.request_limits import IngestionBodyLimit
 from app.db import close_engines
@@ -22,6 +23,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="AgentMeter API", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
 app.include_router(event_router)
+app.include_router(pricing_router)
 app.add_middleware(IngestionBodyLimit)
 
 
