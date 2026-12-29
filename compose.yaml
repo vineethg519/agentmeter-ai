@@ -15,6 +15,7 @@ services:
   api:
     build: ./apps/api
     environment:
+      AGENTMETER_ADMIN_TOKEN: ${AGENTMETER_ADMIN_TOKEN:-}
       DATABASE_URL: postgresql://agentmeter:${POSTGRES_PASSWORD}@db:5432/agentmeter
     ports:
       - "127.0.0.1:8000:8000"
