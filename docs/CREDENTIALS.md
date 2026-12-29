@@ -32,6 +32,9 @@ docker compose build api
 docker compose run --rm --no-deps api /opt/venv/bin/alembic upgrade head
 docker compose up --build --wait
 ```
-Use local Swagger at http://localhost:8000/docs: authorize with admin token, create project, issue key, then authorize with the project key to verify identity. Re-authorize as admin to revoke by project ID and key ID; verify with revoked key must return 401. Avoid screenshots or logs containing credentials.
+Use local Swagger at http://localhost:8000/docs: enter the admin token under AdminBearer, create a project and issue a key. Enter the returned api_key under ProjectBearer to verify identity. The two schemes are separate; paste tokens without the Bearer prefix. Revoke by project ID and key ID using AdminBearer; verify with revoked key must return 401. Avoid screenshots or logs containing credentials.
 
 Tests cover random key format, digest storage, admin configuration, missing/wrong/revoked credentials, cross-project revocation, idempotent revocation, and credential separation. Real PostgreSQL integration tests use disposable agentmeter_test only. CI/runtime results still require verification.
+
+## Diagnostics
+Database failures log only a fixed operation label, exception class and validated five-character SQLSTATE (or unknown). No exception message, traceback, SQL, parameters, token, digest or connection URL is logged by this helper. Client response remains generic 503. SQLAlchemy hides parameters and uses a three-second connection timeout. For example, SQLSTATE 42P01 indicates an undefined table; check Alembic current and upgrade head. Review logs with docker compose logs --tail=100 api. Other infrastructure logging must be reviewed independently.
