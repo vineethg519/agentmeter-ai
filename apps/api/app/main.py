@@ -1,13 +1,34 @@
 import os
 
 import psycopg
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.project_routes import router
+from app.event_routes import router as event_router
+from app.request_limits import IngestionBodyLimit
+from app.db import close_engines
+from contextlib import asynccontextmanager
 
-app = FastAPI(title="AgentMeter API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        yield
+    finally:
+        close_engines()
+
+app = FastAPI(title="AgentMeter API", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
+app.include_router(event_router)
+app.add_middleware(IngestionBodyLimit)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, error: RequestValidationError):
+    # Validation errors may contain submitted secrets, including unknown field names.
+    return JSONResponse({"detail": "Invalid request schema"}, status_code=422)
 
 
 @app.get("/health")
