@@ -56,7 +56,10 @@ class TelemetryEvent(Metadata):
     @field_validator("occurred_at")
     @classmethod
     def utc(cls, value: datetime) -> datetime:
-        return value.astimezone(timezone.utc)
+        try:
+            return value.astimezone(timezone.utc)
+        except OverflowError as error:
+            raise ValueError("Timestamp outside UTC range") from error
 
     @model_validator(mode="after")
     def consistency(self):
