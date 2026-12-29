@@ -1,5 +1,6 @@
 """Administrator-managed append-only pricing catalog."""
 
+import re
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Annotated
@@ -36,7 +37,9 @@ class PriceCreate(Metadata):
                      "cached_input_usd_per_million", mode="before")
     @classmethod
     def decimal_string(cls, value):
-        if value is not None and not isinstance(value, str):
+        if value is not None and (
+            not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,12}(?:\.[0-9]{1,12})?", value)
+        ):
             raise ValueError("Rates must be decimal strings")
         return value
 
