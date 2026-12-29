@@ -187,3 +187,30 @@ def test_invalid_configuration():
         AgentMeter(api_key=KEY, endpoint="http://example.com")
     with pytest.raises(ValueError):
         AgentMeter(api_key=KEY, capacity=1, batch_size=2)
+
+
+def test_malformed_ack_and_redirect():
+    for response in (httpx.Response(200, json={"results": []}),
+                     httpx.Response(302, headers={"Location": "https://example.com"})):
+        with AgentMeter(api_key=KEY, transport=httpx.MockTransport(
+            lambda req: response
+        )) as meter:
+            with meter.trace("agent"):
+                pass
+            assert meter.flush()
+            assert meter.stats().dropped == 2
+            assert meter.stats().retries == 0
+
+
+def test_cancellation_is_preserved():
+    collected = []
+    with AgentMeter(api_key=KEY, transport=httpx.MockTransport(
+        lambda req: ack(req, collected)
+    )) as meter:
+        async def cancelled():
+            with meter.trace("cancelled"):
+                raise asyncio.CancelledError
+        with pytest.raises(asyncio.CancelledError):
+            asyncio.run(cancelled())
+        assert meter.flush()
+    assert collected[-1]["status"] == "cancelled"
