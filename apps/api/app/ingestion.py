@@ -15,6 +15,11 @@ from app.pricing import estimate_cost, resolve_price
 
 def canonical(event: TelemetryEvent) -> tuple[dict, str]:
     payload = event.model_dump(mode="json")
+    # Preserve historical 1.0 event digests when new optional fields are absent/null.
+    if payload.get("usage") is not None:
+        for field in ("cache_write_5m_tokens", "cache_write_1h_tokens"):
+            if payload["usage"].get(field) is None:
+                payload["usage"].pop(field, None)
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return payload, hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
@@ -51,7 +56,10 @@ def ingest(session: Session, project_id: UUID, events: list[TelemetryEvent]) -> 
             counts = item.usage.model_dump() if item.usage else {}
             price = resolve_price(session, item.provider, item.model, item.occurred_at)
             cost = estimate_cost(price, counts.get("input_tokens"),
-                                 counts.get("output_tokens"), counts.get("cached_input_tokens"))
+                                 counts.get("output_tokens"), counts.get("cached_input_tokens"),
+                                 provider=item.provider,
+                                 cache_write_5m_tokens=counts.get("cache_write_5m_tokens"),
+                                 cache_write_1h_tokens=counts.get("cache_write_1h_tokens"))
             session.add(Usage(
                 project_id=project_id, event_id=item.event_id,
                 provider=item.provider, model=item.model,
