@@ -103,13 +103,17 @@ def encode_cursor(row):
 
 def decode_cursor(value):
     try:
-        stamp, trace_id = json.loads(base64.b64decode(value, altchars=b"-_", validate=True))
+        decoded = json.loads(base64.b64decode(value, altchars=b"-_", validate=True))
+        if not isinstance(decoded, list) or len(decoded) != 2:
+            raise ValueError
+        stamp, trace_id = decoded
         if not isinstance(trace_id, str) or not 1 <= len(trace_id) <= 128:
             raise ValueError
         if stamp is not None:
             stamp = datetime.fromisoformat(stamp)
             if stamp.utcoffset() is None:
                 raise ValueError
+            stamp = stamp.astimezone(timezone.utc)
         return stamp, trace_id
     except (ValueError, TypeError, UnicodeError, binascii.Error, OverflowError):
         raise HTTPException(422, "Invalid trace cursor") from None
