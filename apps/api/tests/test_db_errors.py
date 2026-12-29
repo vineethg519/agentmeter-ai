@@ -25,7 +25,7 @@ def test_diagnostics_do_not_leak(caplog):
 
 def test_configuration_failure_is_generic(monkeypatch, caplog):
     monkeypatch.setenv("AGENTMETER_ADMIN_TOKEN", "am_admin_" + "a" * 43)
-    with patch("app.credentials.make_engine", side_effect=ValueError("SECRET_TEST_ONLY")):
+    with patch("app.credentials.get_engine", side_effect=ValueError("SECRET_TEST_ONLY")):
         with caplog.at_level(logging.ERROR, logger="uvicorn.error"):
             response = TestClient(app).get(
                 "/api/v1/projects",

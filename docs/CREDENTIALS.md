@@ -7,7 +7,7 @@ Project keys use secrets.token_urlsafe(32): 256 bits of randomness with an am_pk
 
 Each request looks up the digest and checks revoked_at; there is no auth cache, so new requests after committed revocation fail. In-flight requests are not cancelled. Revocation is an atomic update scoped by project and key ID, retaining the initial timestamp on repeat calls. Admin can manage all projects; project keys can only establish their own project identity. Future ingestion must use the authenticated principal, never a body-supplied project ID.
 
-Database sessions are request-scoped, with rollback/cleanup on failure. For this first local iteration the engine is also request-scoped, sacrificing connection reuse; move to a lifespan-managed shared pool before load testing. Database errors return a generic 503. Do not expose the service beyond loopback without TLS, stronger admin identity, rate limits and deployment review.
+Database sessions are request-scoped, with rollback/cleanup on failure. Issue #4 replaces the request-scoped engine with a bounded shared pool per process; sessions remain request-scoped. Database errors return a generic 503. Do not expose the service beyond loopback without TLS, stronger admin identity, rate limits and deployment review.
 
 ## API
 | Method | Path | Auth |

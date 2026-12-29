@@ -1,4 +1,4 @@
-"""Relational schema for the telemetry MVP; no application writes yet."""
+"""Relational schema for the telemetry MVP."""
 
 from datetime import datetime
 from decimal import Decimal

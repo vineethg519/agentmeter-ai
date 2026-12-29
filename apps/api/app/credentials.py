@@ -15,7 +15,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.db import make_engine
+from app.db import get_engine
 from app.db_errors import log_database_error
 from app.models import APIKey, Project
 
@@ -49,26 +49,22 @@ def require_admin(
 
 
 def get_session():
-    # Small local MVP: create one engine per request; dispose after use.
-    # A lifespan-managed shared pool is a future performance optimization.
+    # Session per request, shared bounded process-level engine.
     try:
-        engine = make_engine()
+        engine = get_engine()
     except (RuntimeError, ValueError, SQLAlchemyError) as error:
         log_database_error("engine_configuration", error)
         raise HTTPException(503, "Database unavailable") from None
-    try:
-        with Session(engine, expire_on_commit=False) as session:
+    with Session(engine, expire_on_commit=False) as session:
+        try:
+            yield session
+        except SQLAlchemyError as error:
+            log_database_error("request_transaction", error)
             try:
-                yield session
-            except SQLAlchemyError as error:
-                log_database_error("request_transaction", error)
-                try:
-                    session.rollback()
-                except SQLAlchemyError as rollback_error:
-                    log_database_error("rollback", rollback_error)
-                raise HTTPException(503, "Database unavailable") from None
-    finally:
-        engine.dispose()
+                session.rollback()
+            except SQLAlchemyError as rollback_error:
+                log_database_error("rollback", rollback_error)
+            raise HTTPException(503, "Database unavailable") from None
 
 
 DB = Annotated[Session, Depends(get_session)]
