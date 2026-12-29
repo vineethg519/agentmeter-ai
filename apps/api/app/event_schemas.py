@@ -24,6 +24,8 @@ class TokenUsage(Metadata):
     input_tokens: Count | None = None
     output_tokens: Count | None = None
     cached_input_tokens: Count | None = None
+    cache_write_5m_tokens: Count | None = None
+    cache_write_1h_tokens: Count | None = None
 
 
 class TelemetryEvent(Metadata):
