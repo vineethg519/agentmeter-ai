@@ -9,6 +9,7 @@ Observe, evaluate and optimize AI agents. A noncommercial, self-hosted portfolio
 - [Architecture and diagrams](docs/ARCHITECTURE.md)
 - [Data model and API](docs/CONTRACTS.md)
 - [Database foundation and migrations](docs/DATABASE.md)
+- [Project credentials and local authentication](docs/CREDENTIALS.md)
 - [Security and testing](docs/QUALITY.md)
 - [Roadmap and issue backlog](docs/ROADMAP.md)
 - [Architecture decisions](docs/adr/0001-foundation.md)
