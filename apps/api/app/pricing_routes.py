@@ -1,5 +1,6 @@
 """Administrator-managed append-only pricing catalog."""
 
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
@@ -39,6 +40,14 @@ class PriceCreate(Metadata):
             raise ValueError("Rates must be decimal strings")
         return value
 
+    @field_validator("effective_at")
+    @classmethod
+    def normalize_utc(cls, value: datetime) -> datetime:
+        try:
+            return value.astimezone(timezone.utc)
+        except OverflowError as error:
+            raise ValueError("Timestamp outside UTC range") from error
+
     @field_validator("effective_at", mode="before")
     @classmethod
     def timestamp_string(cls, value):
@@ -47,21 +56,25 @@ class PriceCreate(Metadata):
         return value
 
 
-class PriceInfo(PriceCreate):
+class PriceInfo(Metadata):
     id: UUID
+    provider: str
+    model: str
+    effective_at: datetime
+    input_usd_per_million: Decimal
+    output_usd_per_million: Decimal
+    cached_input_usd_per_million: Decimal | None
+    source: str
 
 
 def info(row: PriceVersion) -> PriceInfo:
-    # Validate wire representations, including exact decimal strings.
+    # Pydantic serializes Decimal values as exact JSON strings.
     return PriceInfo(
         id=row.id, provider=row.provider, model=row.model,
-        effective_at=row.effective_at.isoformat(),
-        input_usd_per_million=str(row.input_usd_per_million),
-        output_usd_per_million=str(row.output_usd_per_million),
-        cached_input_usd_per_million=(
-            str(row.cached_input_usd_per_million)
-            if row.cached_input_usd_per_million is not None else None
-        ),
+        effective_at=row.effective_at,
+        input_usd_per_million=row.input_usd_per_million,
+        output_usd_per_million=row.output_usd_per_million,
+        cached_input_usd_per_million=row.cached_input_usd_per_million,
         source=row.source,
     )
 
