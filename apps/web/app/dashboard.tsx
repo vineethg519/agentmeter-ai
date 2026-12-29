@@ -44,7 +44,7 @@ export default function Dashboard() {
     const controller = new AbortController();
     const end = new Date();
     const start = new Date(end.getTime() - Number(days) * 86400000);
-    setOverview(null); setPage(null); setDetail(null); setError(""); setBusy(true);
+    setOverview(null); setPage(null); setError(""); setBusy(true);
     Promise.all([
       read<Overview>(token, { view: "overview", project_id: project,
         start: start.toISOString(), end: end.toISOString() }, controller.signal),
@@ -66,10 +66,10 @@ export default function Dashboard() {
     return () => controller.abort();
   }, [selected, project, token, refresh]);
 
-  function resetSelection() { setCursor(""); setSelected(""); setDetail(null); setPage(null); }
+  function resetSelection() { setCursor(""); setSelected(""); setDetail(null); }
   function logout() {
     setToken(""); setDraft(""); setProjects([]); setProject(""); setOverview(null);
-    resetSelection(); setError(""); setBusy(false);
+    resetSelection(); setPage(null); setError(""); setBusy(false);
   }
   return <section className="workspace">
     {!token ? <div className="panel login">
@@ -84,7 +84,7 @@ export default function Dashboard() {
     </div> : <>
       <div className="toolbar">
         <label>Project<select value={project} onChange={e => {
-          setOverview(null); resetSelection(); setProject(e.target.value);
+          setOverview(null); setPage(null); resetSelection(); setProject(e.target.value);
         }}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label>Overview window<select value={days} onChange={e => {
           setOverview(null); setSelected(""); setDays(e.target.value);
@@ -134,7 +134,7 @@ export default function Dashboard() {
         {!page.items.length && <p>No traces on this page.</p>}
         <div className="table-scroll"><table><thead><tr><th>Workflow / trace</th><th>Started</th><th>Status</th></tr></thead>
           <tbody>{page.items.map(t => <tr key={t.trace_id}><td><button className="trace-link"
-            aria-pressed={selected === t.trace_id} onClick={() => { setDetail(null); setSelected(t.trace_id); }}>
+            aria-pressed={selected === t.trace_id} onClick={() => { if (selected !== t.trace_id) { setDetail(null); setSelected(t.trace_id); } }}>
             {t.workflow ?? t.trace_id}</button><small className="id">{t.trace_id}</small></td>
             <td>{t.started_at ? new Date(t.started_at).toLocaleString() : "Unknown"}</td>
             <td>{t.status ?? "Incomplete"}</td></tr>)}</tbody></table></div>
