@@ -5,6 +5,8 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv
 COPY pyproject.toml ./
 RUN uv sync --no-dev --no-install-project
 COPY app ./app
+COPY alembic.ini ./
+COPY migrations ./migrations
 RUN useradd --create-home appuser
 USER appuser
 EXPOSE 8000

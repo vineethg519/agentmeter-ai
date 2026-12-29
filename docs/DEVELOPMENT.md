@@ -36,3 +36,6 @@ Dependency versions are initial candidates, not audited. Generate and commit uv.
 - Plain CSS is intentionally sufficient for the first page; component library and charts belong to dashboard issue #7.
 - SQLAlchemy/Alembic migrations belong to issue #2; psycopg only checks connectivity in this issue.
 - The PR should remain unmerged until CI and local review pass. Runtime behavior, dependency resolution and security scans are not verified by merely committing source files.
+
+## Database schema
+After building the API image, run `docker compose run --rm --no-deps api /opt/venv/bin/alembic upgrade head` with the database running. See [database guide](DATABASE.md) for migration testing and safety. Readiness still checks connectivity only.
