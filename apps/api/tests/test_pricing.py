@@ -56,7 +56,7 @@ def snapshot(**changes):
 
 @pytest.mark.parametrize("changes", [
     {"input_usd_per_million": 2.5}, {"input_usd_per_million": "-1"},
-    {"input_usd_per_million": "NaN"}, {"input_usd_per_million": "Infinity"},
+    {"input_usd_per_million": "1e1000000"}, {"input_usd_per_million": "NaN"}, {"input_usd_per_million": "Infinity"},
     {"input_usd_per_million": "0.0000000000001"},
     {"input_usd_per_million": "1000000000000"},
     {"effective_at": "2027-01-01T00:00:00"},
