@@ -47,6 +47,13 @@ class Span:
         except Exception:
             self._meter._delivery.drop()
 
+    def record_tool(self, *, duration_ms=None, status="success"):
+        """Record a completed local tool execution without arguments or results."""
+        if status not in ("success", "failure", "error", "cancelled"):
+            self._meter._delivery.drop()
+            return
+        self._emit("tool.completed", duration_ms=count(duration_ms), status=status)
+
     def record_task(self, success):
         """Explicit business outcome; exceptions/transport success are not task outcomes."""
         if self._task_id is None or type(success) is not bool:
