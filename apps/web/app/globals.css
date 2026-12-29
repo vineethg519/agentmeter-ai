@@ -1,1 +1,32 @@
-*{box-sizing:border-box}body{margin:0;background:#090d14;color:#e5eaf2;font:16px/1.6 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:28px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #263040;padding-bottom:20px}.brand{font-weight:750;font-size:22px}.tag,.eyebrow{color:#36d6a3;font-size:12px;letter-spacing:1px}section{padding:65px 0}h1{font-size:clamp(42px,8vw,76px);line-height:1.08;letter-spacing:-2px;margin:18px 0}.intro{max-width:560px;color:#a7b3c4}article{margin-top:36px;background:#111822;border:1px solid #263040;border-radius:12px;padding:24px}article h2{font-size:18px;margin:0}article p:last-child{color:#a7b3c4;font-size:14px}.dot{display:inline-block;width:10px;height:10px;background:#e7ad55;border-radius:50%;margin-right:10px}.dot.ready{background:#36d6a3}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090d14;--panel:#111822;--line:#263040;--muted:#a7b3c4;--accent:#36d6a3}
+body{margin:0;background:var(--bg);color:#e5eaf2;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:28px}
+header,.toolbar,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}
+.brand{font-weight:750;font-size:20px}.accent,.eyebrow{color:var(--accent)}
+.tag,.eyebrow{font-size:12px;letter-spacing:.6px}.tag{color:var(--muted)}
+.hero{padding:30px 0 16px}h1{font-size:clamp(30px,5vw,46px);line-height:1.15;letter-spacing:-1.5px;margin:8px 0}h2{font-size:18px;margin:0 0 10px}
+.intro,p,small{color:var(--muted)}.workspace{display:grid;gap:16px}
+.panel,.kpis article{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.login{max-width:540px}.login form{display:grid;gap:10px}
+.toolbar{align-items:end}.toolbar label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+input,select,button{font:inherit;border:1px solid var(--line);border-radius:7px;padding:9px 12px}
+input,select{background:#0a1018;color:#e5eaf2;max-width:100%}
+button{background:var(--accent);color:#081712;font-weight:650;cursor:pointer}
+button.secondary,button.trace-link{background:transparent;color:var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8ef5d5;outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.kpis article{display:grid;gap:6px}.kpis strong{font-size:clamp(20px,2.6vw,30px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2}
+small{display:block;font-size:12px}.error{color:#ff9999}
+.daily{display:grid;grid-template-columns:100px minmax(60px,1fr) minmax(120px,auto) 105px;gap:12px;align-items:center;margin:12px 0}
+.bar{height:10px;background:#263040;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--muted);font-size:12px;font-weight:500}td{font-size:14px}
+.trace-link{text-align:left;border:0;padding:0;font-size:14px}.id{font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--muted)}
+.actions{justify-content:flex-end;margin-top:16px}
+.span-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 110px;gap:8px;padding:12px;border-bottom:1px solid var(--line);border-left:2px solid #36d6a3;overflow-wrap:anywhere}
+.dot{display:inline-block;width:9px;height:9px;background:#e7ad55;border-radius:50%;margin-right:8px}.dot.ready{background:var(--accent)}
+@media(max-width:650px){main{padding:16px}.panel,.kpis article{padding:14px}.toolbar label{width:100%}.daily{grid-template-columns:1fr 1fr}.span-row{grid-template-columns:minmax(0,1fr) 75px 75px;font-size:12px}.kpis{grid-template-columns:1fr 1fr}.kpis strong{font-size:20px}}
+@media(max-width:380px){.kpis{grid-template-columns:1fr}}
