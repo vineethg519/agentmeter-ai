@@ -1,4 +1,5 @@
 """Explicit trace/span instrumentation without provider monkey-patching."""
+import asyncio
 import re
 import time
 from contextlib import contextmanager
@@ -83,6 +84,9 @@ class AgentMeter:
         try:
             span._emit(kind + ".started")
             yield span
+        except asyncio.CancelledError:
+            status = "cancelled"
+            raise
         except BaseException:
             status = "error"
             raise
