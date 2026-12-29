@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.event_schemas import EventResult, TelemetryEvent
 from app.models import Event, Project, Span, Trace, Usage
+from app.pricing import estimate_cost, resolve_price
 
 
 def canonical(event: TelemetryEvent) -> tuple[dict, str]:
@@ -48,8 +49,15 @@ def ingest(session: Session, project_id: UUID, events: list[TelemetryEvent]) -> 
         session.flush()
         if item.event_type == "llm.completed":
             counts = item.usage.model_dump() if item.usage else {}
-            session.add(Usage(project_id=project_id, event_id=item.event_id,
-                              provider=item.provider, model=item.model, **counts))
+            price = resolve_price(session, item.provider, item.model, item.occurred_at)
+            cost = estimate_cost(price, counts.get("input_tokens"),
+                                 counts.get("output_tokens"), counts.get("cached_input_tokens"))
+            session.add(Usage(
+                project_id=project_id, event_id=item.event_id,
+                provider=item.provider, model=item.model,
+                price_version_id=price.id if price else None,
+                estimated_cost_usd=cost, **counts,
+            ))
         touched_traces.add(item.trace_id)
         touched_spans.add((item.trace_id, item.span_id))
         results.append(EventResult(event_id=item.event_id, status="accepted"))
