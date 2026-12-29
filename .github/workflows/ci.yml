@@ -39,7 +39,7 @@ jobs:
       - run: uv sync --no-install-project
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff check --select F821,F822,F823 .
-      - run: uv run --no-sync python -c "from app.main import app; assert {'/api/v1/events', '/api/v1/pricing'} <= app.openapi()['paths'].keys()"
+      - run: uv run --no-sync python -c "from app.main import app; assert {'/api/v1/events', '/api/v1/pricing', '/api/v1/traces', '/api/v1/analytics/overview'} <= app.openapi()['paths'].keys()"
       - run: uv run --no-sync pytest -ra
   sdk:
     runs-on: ubuntu-latest
