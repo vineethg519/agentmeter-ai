@@ -24,8 +24,37 @@ export type TracePage = { items: Trace[]; next_cursor: string | null };
 export function coverage(known: number, total: number) {
   return total ? (100 * known / total).toFixed(1) + "%" : "N/A";
 }
+// Format decimal strings directly: never coerce money or bigint totals to Number.
+function groupDigits(value: string) {
+  return value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
 export function money(value: string | null) {
-  return value === null ? "Unknown" : "$" + value;
+  if (value === null) return "Unknown";
+  // Python Decimal may serialize tiny values as scientific notation (e.g. 1E-12).
+  const match = /^(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match) return "Unknown";
+  const exponent = Number(match[3] ?? "0");
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 100) return "Unknown";
+  const digits = match[1] + (match[2] ?? "");
+  const point = match[1].length + exponent;
+  const whole = (point <= 0 ? "0" : digits.slice(0, point).padEnd(point, "0"))
+    .replace(/^0+(?=\d)/, "");
+  const fraction = (point <= 0 ? "0".repeat(-point) + digits : digits.slice(point))
+    .replace(/0+$/, "").padEnd(2, "0");
+  return "$" + groupDigits(whole) + "." + fraction;
+}
+
+export function formatCount(value: string | number | null) {
+  return value === null ? "Unknown" : groupDigits(String(value));
+}
+
+export function callLabel(count: number) {
+  return count === 1 ? "call" : "calls";
+}
+
+export function formatStatus(value: string | null) {
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : "Incomplete";
 }
 export function spanTree(spans: Span[]) {
   const ids = new Set(spans.map(s => s.span_id));
