@@ -20,13 +20,15 @@ class DeliveryStats:
 class Delivery:
     def __init__(self, endpoint, api_key, *, capacity, batch_size, timeout, max_retries,
                  transport=None):
-        if not 1 <= batch_size <= 100 or not batch_size <= capacity <= 100000:
+        if (type(batch_size) is not int or type(capacity) is not int
+                or not 1 <= batch_size <= 100 or not batch_size <= capacity <= 100000):
             raise ValueError("Require 1 <= batch_size <= 100 and batch_size <= capacity <= 100000")
-        if not 0 < timeout <= 60 or not 0 <= max_retries <= 5:
+        if (type(max_retries) is not int or type(timeout) not in {int, float}
+                or not 0 < timeout <= 60 or not 0 <= max_retries <= 5):
             raise ValueError("Invalid timeout or retry count")
         url = httpx.URL(endpoint)
         if (url.scheme not in {"http", "https"} or not url.host or url.userinfo
-                or url.query or url.fragment):
+                or url.query or url.fragment or url.path not in {"", "/"}):
             raise ValueError("Endpoint must be an HTTP(S) base URL without credentials")
         if url.scheme == "http" and url.host not in {"localhost", "127.0.0.1", "::1"}:
             raise ValueError("Non-loopback endpoint requires HTTPS")
