@@ -24,6 +24,8 @@ def ingest(session: Session, project_id: UUID, events: list[TelemetryEvent]) -> 
     if session.scalar(select(Project.id).where(Project.id == project_id).with_for_update()) is None:
         raise HTTPException(401, "Invalid credentials")
     results = []
+    touched_traces = set()
+    touched_spans = set()
     for item in events:
         payload, digest = canonical(item)
         existing = session.get(Event, (project_id, item.event_id))
@@ -48,9 +50,13 @@ def ingest(session: Session, project_id: UUID, events: list[TelemetryEvent]) -> 
             counts = item.usage.model_dump() if item.usage else {}
             session.add(Usage(project_id=project_id, event_id=item.event_id,
                               provider=item.provider, model=item.model, **counts))
-        project_trace(session, project_id, item.trace_id)
-        project_span(session, project_id, item.trace_id, item.span_id)
+        touched_traces.add(item.trace_id)
+        touched_spans.add((item.trace_id, item.span_id))
         results.append(EventResult(event_id=item.event_id, status="accepted"))
+    for trace_id in sorted(touched_traces):
+        project_trace(session, project_id, trace_id)
+    for trace_id, span_id in sorted(touched_spans):
+        project_span(session, project_id, trace_id, span_id)
     session.commit()
     return results
 
