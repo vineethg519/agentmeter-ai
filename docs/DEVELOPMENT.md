@@ -39,3 +39,6 @@ Dependency versions are initial candidates, not audited. Generate and commit uv.
 
 ## Database schema
 After building the API image, run `docker compose run --rm --no-deps api /opt/venv/bin/alembic upgrade head` with the database running. See [database guide](DATABASE.md) for migration testing and safety. Readiness still checks connectivity only.
+
+## Project credentials
+See [credentials guide](CREDENTIALS.md) for local admin token generation, project key issuance and revocation. The admin API is disabled until a valid token is configured.
