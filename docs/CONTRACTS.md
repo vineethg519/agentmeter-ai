@@ -25,7 +25,8 @@ Project-scoped composite keys prevent cross-project joins. Events are append-onl
 | GET | /api/v1/traces | Paginated project traces |
 | GET | /api/v1/traces/{id} | Span tree |
 | GET | /api/v1/analytics/overview | Date-filtered metrics |
-| GET | /api/v1/pricing | Pricing snapshots |
+| GET | /api/v1/pricing | Admin lists pricing snapshots |
+| POST | /api/v1/pricing | Admin registers immutable pricing snapshot |
 | POST | /api/v1/benchmarks | Register benchmark results (later) |
 
 Ingestion uses Bearer project key; reads/admin use separate local admin credentials. Never trust client project ID. Batch response identifies accepted/duplicate events in request order; invalid or conflicting batches are rejected atomically. See [ingestion contract](INGESTION.md). Return 401 invalid credentials, 403 wrong scope, 409 conflict, 422 invalid schema, 413 oversized body, 429 rate limit (planned). Cursor pagination for traces.
@@ -33,4 +34,4 @@ Ingestion uses Bearer project key; reads/admin use separate local admin credenti
 ```json
 {"schema_version":"1.0","event_id":"evt-001","trace_id":"trace-001","span_id":"span-001","parent_span_id":null,"event_type":"llm.completed","workflow":"research","provider":"openai","model":"example-model","usage":{"input_tokens":2400,"output_tokens":650,"cached_input_tokens":0},"duration_ms":1850,"status":"success","occurred_at":"2027-01-01T10:00:00Z"}
 ```
-Task outcome events carry a stable task ID shared by retries and explicit success/failure. Transport success is not task success. Token categories must follow provider definitions to avoid double-counting. Cost per success = known cohort spend including failed attempts / distinct successful tasks; flag incomplete cost coverage, and N/A for zero successes. Prices illustrative until verified against provider documentation.
+Task outcome events carry a stable task ID shared by retries and explicit success/failure. Transport success is not task success. Token categories must follow provider definitions to avoid double-counting. Cost per success = known cohort spend including failed attempts / distinct successful tasks; flag incomplete cost coverage, and N/A for zero successes. Pricing uses normalized inclusive input counts with cached-read subset, exact decimal rates and event-time resolution; see [pricing](PRICING.md). Prices illustrative until verified against provider documentation.

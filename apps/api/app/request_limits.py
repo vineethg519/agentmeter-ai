@@ -10,7 +10,7 @@ class IngestionBodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or not (
             scope["method"] == "POST" and
-            scope["path"].rstrip("/") in {"/api/v1/events", "/api/v1/events/batch"}
+            scope["path"].rstrip("/") in {"/api/v1/events", "/api/v1/events/batch", "/api/v1/pricing"}
         ):
             await self.app(scope, receive, send)
             return
@@ -21,7 +21,7 @@ class IngestionBodyLimit:
                 return
             chunk = message.get("body", b"")
             if len(body) + len(chunk) > self.max_bytes:
-                await JSONResponse({"detail": "Telemetry body too large"}, 413)(
+                await JSONResponse({"detail": "Request body too large"}, 413)(
                     scope, receive, send)
                 return
             body.extend(chunk)
