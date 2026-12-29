@@ -13,6 +13,7 @@ Observe, evaluate and optimize AI agents. A noncommercial, self-hosted portfolio
 - [Event ingestion](docs/INGESTION.md)
 - [Pricing engine](docs/PRICING.md)
 - [Python SDK quick start](docs/SDK.md)
+- [Deterministic tool agent](docs/TOOL_AGENT.md)
 - [Dashboard and analytics](docs/DASHBOARD.md)
 - [Security and testing](docs/QUALITY.md)
 - [Roadmap and issue backlog](docs/ROADMAP.md)
