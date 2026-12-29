@@ -4,7 +4,10 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
+from app.project_routes import router
+
 app = FastAPI(title="AgentMeter API", version="0.1.0")
+app.include_router(router)
 
 
 @app.get("/health")
