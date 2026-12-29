@@ -82,7 +82,7 @@ class ProjectPrincipal:
 
 
 def require_project(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(project_bearer)],
     session: DB,
 ) -> ProjectPrincipal:
     token = credentials.credentials if credentials else ""
