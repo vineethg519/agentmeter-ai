@@ -7,3 +7,8 @@ node_modules/
 .next/
 coverage/
 .DS_Store
+
+# Python SDK distribution artifacts
+*.egg-info/
+packages/python-sdk/dist/
+packages/python-sdk/build/
