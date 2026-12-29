@@ -2,7 +2,7 @@
 
 Observe, evaluate and optimize AI agents. A noncommercial, self-hosted portfolio project exploring LLM observability, cost attribution and reproducible agent evaluation.
 
-**Status: local telemetry MVP.** API, authentication, ingestion, pricing and Python SDK are implemented; analytics dashboard and evaluation remain planned. Performance targets remain unmeasured.
+**Status: local telemetry MVP.** API, authentication, ingestion, pricing and Python SDK are implemented; project analytics dashboard and trace inspection are implemented; evaluation remains planned. Performance targets remain unmeasured.
 
 ## Design documents
 - [Product requirements](docs/PRD.md)
@@ -13,6 +13,7 @@ Observe, evaluate and optimize AI agents. A noncommercial, self-hosted portfolio
 - [Event ingestion](docs/INGESTION.md)
 - [Pricing engine](docs/PRICING.md)
 - [Python SDK quick start](docs/SDK.md)
+- [Dashboard and analytics](docs/DASHBOARD.md)
 - [Security and testing](docs/QUALITY.md)
 - [Roadmap and issue backlog](docs/ROADMAP.md)
 - [Architecture decisions](docs/adr/0001-foundation.md)
