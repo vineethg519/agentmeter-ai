@@ -28,6 +28,8 @@ def estimate_cost(
     input_tokens: int | None,
     output_tokens: int | None,
     cached_input_tokens: int | None,
+    *, provider: str = "openai", cache_write_5m_tokens: int | None = None,
+    cache_write_1h_tokens: int | None = None,
 ) -> Decimal | None:
     """Input includes cached input; cached count must be explicitly known.
 
@@ -38,13 +40,25 @@ def estimate_cost(
         return None
     if min(input_tokens, output_tokens) < 0:
         return None
+    if provider == "anthropic":
+        if any(v is None for v in (cached_input_tokens, cache_write_5m_tokens,
+                                   cache_write_1h_tokens)):
+            return None
+    elif cache_write_5m_tokens not in (None, 0) or cache_write_1h_tokens not in (None, 0):
+        return None
+    short = cache_write_5m_tokens or 0
+    long = cache_write_1h_tokens or 0
+    short_rate = getattr(price, "cache_write_5m_usd_per_million", None)
+    long_rate = getattr(price, "cache_write_1h_usd_per_million", None)
+    if min(short, long) < 0 or (short and short_rate is None) or (long and long_rate is None):
+        return None
     if cached_input_tokens is None:
         # No ambiguity if zero input or both rates are identical.
         if input_tokens == 0 or price.cached_input_usd_per_million == price.input_usd_per_million:
             cached_input_tokens = 0
         else:
             return None
-    if not 0 <= cached_input_tokens <= input_tokens:
+    if not 0 <= cached_input_tokens <= input_tokens - short - long:
         return None
     cached_rate = price.cached_input_usd_per_million
     if cached_input_tokens and cached_rate is None:
@@ -53,7 +67,9 @@ def estimate_cost(
         # Numeric(24,12) rates times signed bigint counts require > 43 digits.
         ctx.prec = 64
         total = (
-            Decimal(input_tokens - cached_input_tokens) * price.input_usd_per_million
+            Decimal(input_tokens - cached_input_tokens - short - long) * price.input_usd_per_million
+            + Decimal(short) * (short_rate or Decimal(0))
+            + Decimal(long) * (long_rate or Decimal(0))
             + Decimal(output_tokens) * price.output_usd_per_million
             + Decimal(cached_input_tokens) * (cached_rate or Decimal(0))
         ) / MILLION

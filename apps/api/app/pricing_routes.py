@@ -31,10 +31,13 @@ class PriceCreate(Metadata):
     input_usd_per_million: Rate
     output_usd_per_million: Rate
     cached_input_usd_per_million: Rate | None = None
+    cache_write_5m_usd_per_million: Rate | None = None
+    cache_write_1h_usd_per_million: Rate | None = None
     source: Source
 
     @field_validator("input_usd_per_million", "output_usd_per_million",
-                     "cached_input_usd_per_million", mode="before")
+                     "cached_input_usd_per_million", "cache_write_5m_usd_per_million",
+                     "cache_write_1h_usd_per_million", mode="before")
     @classmethod
     def decimal_string(cls, value):
         if value is not None and (
@@ -67,6 +70,8 @@ class PriceInfo(Metadata):
     input_usd_per_million: Decimal
     output_usd_per_million: Decimal
     cached_input_usd_per_million: Decimal | None
+    cache_write_5m_usd_per_million: Decimal | None
+    cache_write_1h_usd_per_million: Decimal | None
     source: str
 
 
@@ -78,6 +83,8 @@ def info(row: PriceVersion) -> PriceInfo:
         input_usd_per_million=row.input_usd_per_million,
         output_usd_per_million=row.output_usd_per_million,
         cached_input_usd_per_million=row.cached_input_usd_per_million,
+        cache_write_5m_usd_per_million=row.cache_write_5m_usd_per_million,
+        cache_write_1h_usd_per_million=row.cache_write_1h_usd_per_million,
         source=row.source,
     )
 

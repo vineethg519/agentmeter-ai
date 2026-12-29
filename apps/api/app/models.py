@@ -120,9 +120,13 @@ class PriceVersion(Base):
     input_usd_per_million: Mapped[Decimal] = mapped_column(MONEY)
     output_usd_per_million: Mapped[Decimal] = mapped_column(MONEY)
     cached_input_usd_per_million: Mapped[Decimal | None] = mapped_column(MONEY)
+    cache_write_5m_usd_per_million: Mapped[Decimal | None] = mapped_column(MONEY)
+    cache_write_1h_usd_per_million: Mapped[Decimal | None] = mapped_column(MONEY)
     source: Mapped[str] = mapped_column(Text)
     __table_args__ = (
         UniqueConstraint("provider", "model", "effective_at", name="uq_price_version_identity"),
+        CheckConstraint("cache_write_5m_usd_per_million >= 0 AND "
+                        "cache_write_1h_usd_per_million >= 0", name="cache_write_nonnegative"),
         CheckConstraint(
             "input_usd_per_million >= 0 AND output_usd_per_million >= 0 "
             "AND cached_input_usd_per_million >= 0",
@@ -140,6 +144,8 @@ class Usage(Base):
     input_tokens: Mapped[int | None] = mapped_column(TOKEN)
     output_tokens: Mapped[int | None] = mapped_column(TOKEN)
     cached_input_tokens: Mapped[int | None] = mapped_column(TOKEN)
+    cache_write_5m_tokens: Mapped[int | None] = mapped_column(TOKEN)
+    cache_write_1h_tokens: Mapped[int | None] = mapped_column(TOKEN)
     price_version_id: Mapped[UUID | None] = mapped_column(ForeignKey("price_versions.id"))
     estimated_cost_usd: Mapped[Decimal | None] = mapped_column(MONEY)
     __table_args__ = (
@@ -148,6 +154,8 @@ class Usage(Base):
             "input_tokens >= 0 AND output_tokens >= 0 AND cached_input_tokens >= 0",
             name="tokens_nonnegative",
         ),
+        CheckConstraint("cache_write_5m_tokens >= 0 AND cache_write_1h_tokens >= 0",
+                        name="cache_write_nonnegative"),
         CheckConstraint("estimated_cost_usd >= 0", name="cost_nonnegative"),
         CheckConstraint(
             "estimated_cost_usd IS NULL OR price_version_id IS NOT NULL",

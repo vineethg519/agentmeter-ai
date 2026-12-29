@@ -13,6 +13,7 @@ Observe, evaluate and optimize AI agents. A noncommercial, self-hosted portfolio
 - [Event ingestion](docs/INGESTION.md)
 - [Pricing engine](docs/PRICING.md)
 - [Python SDK quick start](docs/SDK.md)
+- [Anthropic Messages adapter](docs/ANTHROPIC.md)
 - [Deterministic tool agent](docs/TOOL_AGENT.md)
 - [Local RAG agent](docs/RAG_AGENT.md)
 - [Dashboard and analytics](docs/DASHBOARD.md)
