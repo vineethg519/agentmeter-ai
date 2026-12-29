@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { coverage, money, spanTree } from "../lib/telemetry";
+import { coverage, money, spanTree, formatCount, callLabel, formatStatus } from "../lib/telemetry";
 import type { Detail, Overview, Project, TracePage } from "../lib/telemetry";
 
 async function read<T>(token: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
@@ -98,12 +98,12 @@ export default function Dashboard() {
       {!busy && !error && !projects.length && <p>No projects. Create one in the API first.</p>}
       {overview && <>
         <div className="kpis">
-          <article><small>Traces in window</small><strong>{overview.trace_count}</strong></article>
-          <article><small>LLM executions</small><strong>{overview.llm_calls}</strong></article>
-          <article><small>Known estimated spend</small><strong>{money(overview.known_cost_usd)}</strong>
-            <small>{overview.unknown_cost_calls} calls with unknown cost</small></article>
+          <article><small>Traces in window</small><strong>{formatCount(overview.trace_count)}</strong></article>
+          <article><small>LLM executions</small><strong>{formatCount(overview.llm_calls)}</strong></article>
+          <article><small>Known estimated spend</small><strong className="money-value">{money(overview.known_cost_usd)}</strong>
+            <small>{formatCount(overview.unknown_cost_calls)} {callLabel(overview.unknown_cost_calls)} with unknown cost</small></article>
           <article><small>Cost coverage</small><strong>{coverage(overview.priced_calls, overview.llm_calls)}</strong>
-            <small>{overview.priced_calls} of {overview.llm_calls} calls priced</small></article>
+            <small>{formatCount(overview.priced_calls)} of {formatCount(overview.llm_calls)} {callLabel(overview.llm_calls)} priced</small></article>
         </div>
         <div className="panel"><h2>Token usage</h2><div className="kpis">
           {([
@@ -111,7 +111,7 @@ export default function Dashboard() {
             ["Output", overview.known_output_tokens, overview.output_count_coverage],
             ["Cached subset", overview.known_cached_tokens, overview.cached_count_coverage],
           ] as const).map(([name, value, known]) => <article key={name}><small>{name}</small>
-            <strong>{value ?? "Unknown"}</strong><small>{coverage(known, overview.llm_calls)} count coverage</small>
+            <strong>{formatCount(value)}</strong><small>{coverage(known, overview.llm_calls)} count coverage</small>
           </article>)}
         </div></div>
         <div className="panel"><h2>Daily known spend · UTC</h2>
@@ -126,7 +126,7 @@ export default function Dashboard() {
         <div className="panel"><h2>Model breakdown</h2><div className="table-scroll"><table>
           <thead><tr><th>Provider / model</th><th>Calls</th><th>Known spend</th><th>Coverage</th></tr></thead>
           <tbody>{overview.models.map(m => <tr key={JSON.stringify([m.provider,m.model])}>
-            <td>{m.provider ?? "Unknown"} / {m.model ?? "Unknown"}</td><td>{m.llm_calls}</td>
+            <td>{m.provider ?? "Unknown"} / {m.model ?? "Unknown"}</td><td>{formatCount(m.llm_calls)}</td>
             <td>{money(m.known_cost_usd)}</td><td>{coverage(m.priced_calls,m.llm_calls)}</td>
           </tr>)}</tbody></table></div><small>Up to 100 model groups, ordered by calls.</small></div>
       </>}
@@ -137,7 +137,7 @@ export default function Dashboard() {
             aria-pressed={selected === t.trace_id} onClick={() => { if (selected !== t.trace_id) { setDetail(null); setSelected(t.trace_id); } }}>
             {t.workflow ?? t.trace_id}</button><small className="id">{t.trace_id}</small></td>
             <td>{t.started_at ? new Date(t.started_at).toLocaleString() : "Unknown"}</td>
-            <td>{t.status ?? "Incomplete"}</td></tr>)}</tbody></table></div>
+            <td>{formatStatus(t.status)}</td></tr>)}</tbody></table></div>
         <div className="actions"><button disabled={!cursor} onClick={resetSelection}>First page</button>
           <button disabled={!page.next_cursor} onClick={() => {
             setSelected(""); setDetail(null); setCursor(page.next_cursor ?? "");
@@ -150,7 +150,7 @@ export default function Dashboard() {
           <div className="span-row" key={span.span_id} style={{ paddingLeft: Math.min(depth,8)*14+12 }}>
             <div><strong>{span.name ?? span.span_id}</strong><small className="id">{span.span_id}</small>
               {detached && <small>Missing parent or cycle</small>}</div>
-            <span>{span.status ?? "Incomplete"}</span><span>{span.duration_ms === null ? "—" : span.duration_ms+" ms"}</span>
+            <span>{formatStatus(span.status)}</span><span>{span.duration_ms === null ? "—" : formatCount(span.duration_ms)+" ms"}</span>
           </div>)}</div>
       </div>}
     </>}
