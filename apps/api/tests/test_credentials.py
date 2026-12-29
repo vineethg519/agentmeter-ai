@@ -59,6 +59,7 @@ def test_project_credential_lifecycle(auth_database, monkeypatch):
         assert client.get(root + "/projects", headers={
             "Authorization": "Bearer wrong"
         }).status_code == 401
+        assert client.post(root + "/projects", json={"name": "Denied"}).status_code == 401
         a = client.post(root + "/projects", json={"name": "Agent A"}, headers=headers)
         b = client.post(root + "/projects", json={"name": "Agent B"}, headers=headers)
         assert a.status_code == b.status_code == 201
@@ -76,6 +77,10 @@ def test_project_credential_lifecycle(auth_database, monkeypatch):
             stored = conn.execute(select(APIKey.key_hash)).scalar_one()
             assert stored == hash_key(token) and stored != token
         assert client.get(root + "/projects", headers=project_headers).status_code == 401
+        assert client.post(root + "/projects", json={"name": "Denied"},
+                           headers=project_headers).status_code == 401
+        assert client.post(f"{root}/projects/{p}/keys",
+                           headers=project_headers).status_code == 401
         assert client.get(root + "/auth/verify", headers=headers).status_code == 401
         assert client.get(root + "/auth/verify").status_code == 401
         assert client.get(root + "/auth/verify", headers={
