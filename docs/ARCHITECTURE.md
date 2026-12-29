@@ -45,7 +45,7 @@ sequenceDiagram
   D-->>I: Commit
   I-->>S: Acknowledge accepted events
 ```
-SDK delivery is best effort: bounded memory queue, timeout, limited retry and explicit flush. Queue overflow increments a local drop counter; telemetry never blocks application success. Unknown price is not zero cost.
+SDK delivery is best effort: bounded memory queue, timeout, limited retry and explicit flush. Queue overflow increments a local drop counter; telemetry never blocks application success. Unknown price is not zero cost. See [Python SDK](SDK.md) for implemented delivery and instrumentation semantics.
 
 ## Benchmark flow
 ```mermaid
