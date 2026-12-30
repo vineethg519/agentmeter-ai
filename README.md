@@ -4,6 +4,25 @@
 
 AgentMeter is a self-hosted developer platform for AI agent observability, cost tracking and reproducible evaluation. It connects execution traces, model token usage and business outcomes so engineers can diagnose failures, compare agent configurations and catch expensive regressions before deployment.
 
+[![Foundation CI](https://github.com/vineethg519/agentmeter-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vineethg519/agentmeter-ai/actions/workflows/ci.yml) · [Developer portfolio](https://vineethg519.github.io/#agentmeter-project)
+
+## Technology stack
+
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white) ![React 19](https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
+
+| Layer | Technologies | Purpose |
+| --- | --- | --- |
+| Frontend | Next.js 15, React 19, TypeScript 5, CSS | Responsive dashboard, trace explorer and same-origin API proxy |
+| Backend | Python 3.12, FastAPI, Pydantic, Uvicorn | Typed REST APIs, metadata validation, authentication and analytics |
+| Storage | PostgreSQL 17, SQLAlchemy 2, psycopg 3, Alembic | Transactional ingestion, project isolation, versioned pricing and schema migrations |
+| Python SDK | HTTPX, contextvars, threading, setuptools | Trace instrumentation, bounded background delivery and retries |
+| AI and evaluation | OpenAI Responses/Chat Completions usage schemas, Anthropic Messages usage schema, Python Decimal, JSON fixtures | Provider-aware cost attribution, deterministic tool/RAG evaluation and paired regression analysis |
+| Interoperability | OpenTelemetry OTLP JSON (offline subset) | Convert exported spans into correlated metadata events |
+| Infrastructure | Docker Compose, Node.js 22, uv, pnpm | Reproducible local service setup and development tooling |
+| Quality and CI | pytest, Ruff, Vitest, TypeScript compiler, GitHub Actions | Unit and PostgreSQL integration tests, SDK packaging, build checks, regression gates and Compose smoke tests |
+
+The provider adapters normalize usage metadata; they do not require the OpenAI or Anthropic SDKs. The demonstration agents use deterministic fixtures, not live LLM calls.
+
 ## Why AgentMeter?
 
 An AI agent can call several models and tools, retry failed operations, retrieve irrelevant documents and still return an incorrect answer. A simple token counter or successful HTTP response cannot tell you whether the agent solved the user's problem.
@@ -65,15 +84,15 @@ flowchart LR
 
 The telemetry path is separate from agent execution: AgentMeter does not proxy model requests. The offline evaluation path runs deterministic examples without requiring a provider account or database.
 
-**Technology:** Python 3.12 · FastAPI · SQLAlchemy · Alembic · PostgreSQL · Next.js · React · TypeScript · Docker Compose · GitHub Actions
-
 ## Quick start
 
 ### 1. Try the benchmark without Docker or API keys
 
-From the repository root, with Python 3.12 or newer:
+Clone the public repository and use Python 3.12 (the API requires 3.12):
 
 ```sh
+git clone https://github.com/vineethg519/agentmeter-ai.git
+cd agentmeter-ai
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e "./packages/python-sdk[dev]"
@@ -170,4 +189,4 @@ GitHub Actions also runs API tests against disposable PostgreSQL, frontend type 
 
 AgentMeter is a local-first, noncommercial portfolio release candidate. The dashboard covers telemetry and trace exploration; evaluation and benchmark reports are currently CLI/JSON outputs. Demo costs and model timings are synthetic. Live provider integration, invoice reconciliation, a live OTLP receiver, production-grade authentication/rate limiting and measured performance guarantees are not included. Dependency audit, clean-clone and local release verification remain outstanding.
 
-The repository is private pending publication approval, name clearance, license selection and applicable employer IP and immigration review. No hosted service, billing, sponsorship or commercial offering is planned.
+The source repository is public. This is an independent portfolio project, not a hosted service or commercial offering. Public visibility does not grant an open-source license; license selection and name clearance remain outstanding.
