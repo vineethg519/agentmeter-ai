@@ -1,0 +1,41 @@
+{
+  "resourceSpans": [
+    {
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "traceId": "11111111111111111111111111111111",
+              "spanId": "2222222222222222",
+              "name": "private-root",
+              "startTimeUnixNano": "1798500000000000000",
+              "endTimeUnixNano": "1798500000100000000",
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "11111111111111111111111111111111",
+              "spanId": "3333333333333333",
+              "parentSpanId": "2222222222222222",
+              "name": "private-child",
+              "startTimeUnixNano": "1798500000010000000",
+              "endTimeUnixNano": "1798500000030000000",
+              "attributes": [
+                {
+                  "key": "secret",
+                  "value": {
+                    "stringValue": "DO_NOT_SEND"
+                  }
+                }
+              ],
+              "status": {
+                "code": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
