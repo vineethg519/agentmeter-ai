@@ -25,7 +25,7 @@ python packages/python-sdk/examples/tool_agent.py --scenario all
 
 Totals: 3 distinct task IDs, 4 traces, 10 model decisions, 8 tools, $0.018 known spend if all prices apply. Each invocation generates fresh task IDs, while retries within a task retain the same ID. Each attempt emits its own task outcome; the retry scenario has one failure followed by one success. Transport success is independent of business outcome. CLI exits nonzero on incomplete/unconfirmed telemetry; the deliberate business failure is not a CLI error.
 
-Open the dashboard, connect with your admin token, select the matching project, refresh and inspect the order-support traces. The agent-loop span contains model-decision and tool spans; failed lookup attempts are marked error. Existing dashboard totals include prior executions. The distinct-task success metric is planned for the evaluation milestone, not implemented here.
+Open the dashboard, connect with your admin token, select the matching project, refresh and inspect the order-support traces. The agent-loop span contains model-decision and tool spans; failed lookup attempts are marked error. Existing dashboard totals include prior executions. The offline [evaluator](EVALUATION.md) computes distinct-task success; the telemetry dashboard does not yet expose that metric.
 
 ## Decisions and limits
 
