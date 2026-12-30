@@ -1,6 +1,6 @@
 # Consolidated local release candidate verification
 
-This is a private, noncommercial portfolio candidate, not a production release. Keep the existing .env and database volume. From the repo root, activate Python 3.12 and install the SDK. For a fresh clone only, copy .env.example to .env, configure a unique local DB password and admin token (see CREDENTIALS.md). Never overwrite an existing .env or run docker compose down -v on an existing database.
+This is a public-source, noncommercial portfolio candidate, not a production release. Keep the existing .env and database volume. From the repo root, activate Python 3.12 and install the SDK. For a fresh clone only, copy .env.example to .env, configure a unique local DB password and admin token (see CREDENTIALS.md). Never overwrite an existing .env or run docker compose down -v on an existing database.
 
 ```sh
 docker compose up --build --wait
@@ -22,7 +22,7 @@ CI runs the passing gate and separately asserts the negative control returns exa
 
 ## End-to-end demo
 
-Create a dedicated local demo project and issue a project key using Swagger at http://localhost:8000/docs (CREDENTIALS.md). Register synthetic prices if absent using PRICING.md and ANTHROPIC.md. Set AGENTMETER_PROJECT_KEY in the shell without printing it. Run tool_agent.py --scenario all, rag_agent.py --scenario all, and anthropic_agent.py under packages/python-sdk/examples. Check zero dropped events and inspect traces and model costs at http://localhost:3000. Existing historical unknown cost remains unknown.
+Create a dedicated local demo project and issue a project key using Swagger at http://localhost:8000/docs ([credentials guide](CREDENTIALS.md)). Register synthetic prices if absent using [OpenAI fixture pricing](PRICING.md) and [Anthropic fixture pricing](ANTHROPIC.md). Set AGENTMETER_PROJECT_KEY in the shell without printing it. Run tool_agent.py --scenario all, rag_agent.py --scenario all, and anthropic_agent.py under packages/python-sdk/examples. Check zero dropped events and inspect traces and model costs at http://localhost:3000. Existing historical unknown cost remains unknown.
 
 ## OTLP fixture import
 
@@ -48,4 +48,4 @@ Record hardware, OS, Docker resources, commit, batch size, concurrency, confirme
 - Local migration, benchmark, gate positive/negative, demo agents and OTLP import verified.
 - Local load results recorded with hardware and configuration.
 - Fresh clone verified separately without overwriting existing data.
-- Dependency lockfiles, vulnerability review, rate limiting, public deployment security, name/license and employer IP/immigration review remain outstanding. Do not publish or monetize without owner approval. No production readiness certification.
+- Dependency lockfiles, vulnerability review, rate limiting, public deployment security, name/license and employer IP/immigration review remain outstanding. Public repository visibility is enabled; do not redistribute under an unselected license, deploy publicly or monetize without appropriate review. No production readiness certification.
