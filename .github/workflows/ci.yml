@@ -48,7 +48,7 @@ jobs:
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
           git -c "http.extraHeader=AUTHORIZATION: basic $auth" \
-            -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+            -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$GITHUB_SHA" || {
@@ -91,7 +91,7 @@ jobs:
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
           git -c "http.extraHeader=AUTHORIZATION: basic $auth" \
-            -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+            -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$GITHUB_SHA" || {
@@ -142,7 +142,7 @@ jobs:
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
           git -c "http.extraHeader=AUTHORIZATION: basic $auth" \
-            -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+            -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$GITHUB_SHA" || {
@@ -182,7 +182,7 @@ jobs:
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
           git -c "http.extraHeader=AUTHORIZATION: basic $auth" \
-            -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+            -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$GITHUB_SHA" || {
