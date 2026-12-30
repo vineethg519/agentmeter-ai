@@ -2,7 +2,10 @@
 
 Observe, evaluate and optimize AI agents. A noncommercial, self-hosted portfolio project exploring LLM observability, cost attribution and reproducible agent evaluation.
 
-**Status: local telemetry MVP.** API, authentication, ingestion, pricing and Python SDK are implemented; project analytics dashboard and trace inspection are implemented; offline fixture evaluation is implemented; paired fixture benchmarking is implemented; regression gating remains planned. Performance targets remain unmeasured.
+**Status: local telemetry MVP.** API, authentication, ingestion, pricing and Python SDK are implemented; project analytics dashboard and trace inspection are implemented; offline fixture evaluation is implemented; paired fixture benchmarking is implemented; fixture regression gating, offline OTLP import and bounded local load measurement are implemented. Performance targets remain unmeasured.
+
+## Run the complete demo
+See [consolidated release verification](docs/RELEASE_CHECKLIST.md) for the one-pass local test, benchmark and demo commands. Performance results and publication approval remain outstanding.
 
 ## Design documents
 - [Product requirements](docs/PRD.md)
