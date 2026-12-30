@@ -106,6 +106,15 @@ jobs:
       - run: python -m ruff check .
       - run: python -c "from agentmeter import AgentMeter, normalize_usage"
       - run: python -m pytest -ra
+      - name: Enforce reference quality and cost policy
+        run: python examples/regression_gate.py --output /tmp/agentmeter-gate.json
+      - name: Prove intentional regression is rejected
+        run: |
+          set +e
+          python examples/regression_gate.py --candidate-attempts 1
+          status=$?
+          set -e
+          test "$status" -eq 1
       - run: python -m build
       - run: python -m pip install --force-reinstall --no-deps dist/*.whl
       - run: python -c "from agentmeter import AgentMeter"

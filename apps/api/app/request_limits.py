@@ -10,7 +10,7 @@ class IngestionBodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or not (
             scope["method"] == "POST" and
-            scope["path"].rstrip("/") in {"/api/v1/events", "/api/v1/events/batch", "/api/v1/pricing"}
+            scope["path"].startswith("/api/v1/")
         ):
             await self.app(scope, receive, send)
             return
