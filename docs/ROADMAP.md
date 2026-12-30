@@ -1,6 +1,6 @@
 # Roadmap and issue-ready backlog
 
-Estimated 60–80 focused hours over 30 days; scope may be reduced to protect learning quality.
+Original planning backlog (60–80 focused hours estimated). Issues 01–14 have implementations in main; issues 15–16 have implementation and documentation but measured local load and clean-clone verification remain outstanding.
 
 | Issue | Milestone | Acceptance criteria | Depends on |
 |---|---|---|---|
@@ -21,4 +21,4 @@ Estimated 60–80 focused hours over 30 days; scope may be reduced to protect le
 | 15 Security and load tests | W4 | Document measured results and limitations | 07 |
 | 16 Portfolio release | W4 | README, demo, architecture and clean-clone verification | 13,15 |
 
-Before public release: owner reviews name, license, employer IP and immigration obligations. No monetization or commercial operations planned.
+The repository is public. Name and license clearance and applicable employer IP and immigration review remain owner responsibilities. No monetization or commercial operations planned.
