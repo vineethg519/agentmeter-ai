@@ -1,17 +1,18 @@
-# Foundation development guide
+# Local development guide
 
 ## Quick start
-Prerequisites: Git and Docker with Compose v2. From the repository root:
+Prerequisites: Git and Docker with Compose v2. For a fresh clone only, copy `.env.example` to `.env`, configure a URL-safe database password and an administrator token using the [credentials guide](CREDENTIALS.md). Preserve existing `.env` files. From the repository root:
 
 ```sh
-cp .env.example .env
 docker compose up --build --wait
+docker compose exec -T api /opt/venv/bin/alembic upgrade head
+docker compose exec -T api /opt/venv/bin/alembic check
 curl --fail http://localhost:8000/health
 curl --fail http://localhost:8000/ready
 ```
 Open http://localhost:3000 and http://localhost:8000/docs. Expect readiness only once Postgres responds. Stop with `docker compose down`; adding `-v` permanently removes local DB data. Change the sample password before use; use URL-safe alphanumeric characters because the Compose connection string interpolates it. This is a loopback-only development setup, not a hardened server.
 
-## Local unit tests
+## Local tests
 Python 3.12 and uv; Node 22 and pnpm 10.11.0.
 ```sh
 cd apps/api
@@ -31,11 +32,11 @@ Dependency versions are initial candidates, not audited. Generate and commit uv.
 - FastAPI exposes separate liveness (/health) and readiness (/ready). Readiness checks Postgres with a timeout; liveness remains independent.
 - Next.js server component checks API readiness server-side, avoiding public internal URLs and cross-origin browser requests.
 - Compose provides service DNS, readiness dependencies, persistent storage and loopback-only host bindings. Postgres has no published port.
-- Non-root application containers and no embedded secrets beyond the explicitly local example password. No hosted account, AI calls or telemetry ingestion.
+- Non-root application containers and no embedded secrets beyond the explicitly local example password. No hosted account or paid AI calls are needed for the fixture demos; authenticated telemetry ingestion is implemented.
 - CI runs backend and frontend unit tests separately and a full Compose smoke test. Tests mock readiness failures and exercise the real DB in smoke.
-- Plain CSS is intentionally sufficient for the first page; component library and charts belong to dashboard issue #7.
-- SQLAlchemy/Alembic migrations belong to issue #2; psycopg only checks connectivity in this issue.
-- The PR should remain unmerged until CI and local review pass. Runtime behavior, dependency resolution and security scans are not verified by merely committing source files.
+- The dashboard uses React and plain CSS for project analytics and nested traces.
+- SQLAlchemy models and Alembic migrations manage the schema; psycopg also supports the connectivity probe.
+- CI checks source changes; a passing workflow does not replace deployment-specific security review or local performance measurement. See the [complete verification guide](RELEASE_CHECKLIST.md).
 
 ## Database schema
 After building the API image, run `docker compose run --rm --no-deps api /opt/venv/bin/alembic upgrade head` with the database running. See [database guide](DATABASE.md) for migration testing and safety. Readiness still checks connectivity only.
